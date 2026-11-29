@@ -1,15 +1,15 @@
 :root {
-  --bg-1: #e2f4a4;
-  --bg-2: #d6f2da;
-  --bg-3: #bfe5f9;
-  --head-1: #073f31;
-  --head-2: #0d6148;
-  --head-3: #1c8059;
+  --bg-1: #f8e4f1;
+  --bg-2: #e9e2ff;
+  --bg-3: #e2eeff;
+  --head-1: #7661c5;
+  --head-2: #a77bc8;
+  --head-3: #d786b2;
   --card: rgba(255, 255, 255, 0.62);
-  --ink: #1b2437;
-  --muted: #5d6881;
-  --line: rgba(255, 255, 255, 0.72);
-  --brand: #2f5bea;
+  --ink: #29263d;
+  --muted: #68647b;
+  --line: rgba(255, 255, 255, 0.82);
+  --brand: #7957d5;
   --brand-ink: #ffffff;
   --good: #16794c;
   --warn: #b45309;
@@ -49,7 +49,7 @@ body {
   padding: 12px 14px;
   backdrop-filter: blur(14px) saturate(145%);
   -webkit-backdrop-filter: blur(14px) saturate(145%);
-  box-shadow: 0 8px 24px rgba(31, 61, 52, 0.08);
+  box-shadow: 0 8px 24px rgba(72, 58, 112, 0.08);
 }
 .stat .k {
   display: block;
@@ -74,7 +74,7 @@ body {
   margin-bottom: 16px;
   backdrop-filter: blur(16px) saturate(150%);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
-  box-shadow: 0 10px 28px rgba(31, 61, 52, 0.09);
+  box-shadow: 0 10px 28px rgba(72, 58, 112, 0.09);
 }
 .card h2 { margin: 0 0 12px; font-size: 1.1rem; }
 .hint { color: var(--muted); font-size: 0.9rem; margin: -6px 0 12px; }
@@ -89,7 +89,7 @@ input, select {
   min-width: 0;
 }
 input:focus-visible, select:focus-visible, button:focus-visible {
-  outline: 3px solid #9db5ff;
+  outline: 3px solid #b9a7f2;
   outline-offset: 1px;
 }
 button {
