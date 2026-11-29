@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Desk – CGPA Calculator & Deadline Planner</title>
+
+</head>
+
+<body>
+
+<!-- ================= HTML – সাইটের কাঠামো ================= -->
+
+<header class="top">
+  <div class="wrap">
+    <h1>Study Desk</h1>
+    <p>CGPA calculator and deadline planner. Your data stays in this browser.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ওপরের সারাংশ: নিচের JavaScript এখানকার সংখ্যাগুলো নিজে নিজে বদলে দেয় -->
+  <section class="summary" aria-label="Summary">
+    <div class="stat"><span class="k">CGPA</span><strong id="sumCgpa">–</strong></div>
+    <div class="stat"><span class="k">Graded credits</span><strong id="sumCredits">0</strong></div>
+    <div class="stat"><span class="k">Semesters</span><strong id="sumSems">0</strong></div>
+    <div class="stat"><span class="k">Pending tasks</span><strong id="sumPending">0</strong></div>
+  </section>
+
+  <noscript><p>This tool needs JavaScript to work.</p></noscript>
+
+  <div class="cols">
+
+    <!-- বাঁ কলাম: CGPA ক্যালকুলেটর -->
+    <div>
+      <section class="card">
+        <h2>CGPA calculator</h2>
+        <p class="hint">Add a semester, then its courses. Courses with no grade are skipped.</p>
+
+        <!-- সেমিস্টারগুলো JavaScript দিয়ে এখানে বসে -->
+        <div id="semesters"></div>
+
+        <form id="semForm" class="row">
+          <input id="newSem" placeholder="New semester name" aria-label="New semester name">
+          <button class="primary" type="submit">Add semester</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>What if…?</h2>
+        <p class="hint">Plan your next semester using your current results.</p>
+        <div class="wi">
+          <label class="f">Next semester credits
+            <input id="wiCredits" type="number" min="0" max="30" step="0.5" value="15">
+          </label>
+          <label class="f">Expected GPA
+            <input id="wiGpa" type="number" min="0" max="4" step="0.01" value="3.50">
+          </label>
+          <label class="f">Target CGPA
+            <input id="wiTarget" type="number" min="0" max="4" step="0.01" value="3.75">
+          </label>
+        </div>
+        <div class="results" aria-live="polite">
+          <div class="res"><span>CGPA after that semester</span><strong id="wiProjected">–</strong></div>
+          <div class="res"><span>GPA needed to reach target</span><strong id="wiNeeded">–</strong></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ডান কলাম: ডেডলাইন প্ল্যানার -->
+    <div>
+      <section class="card">
+        <h2>Deadline planner</h2>
+        <form id="taskForm" class="task-form">
+          <input class="wide" id="taskTitle" placeholder="e.g. Data Structures midterm" aria-label="Task title" required>
+          <select id="taskType" aria-label="Task type">
+            <option>Exam</option>
+            <option>Assignment</option>
+            <option>Quiz</option>
+            <option>Project</option>
+            <option>Other</option>
+          </select>
+          <input id="taskDate" type="date" aria-label="Deadline" required>
+          <button class="primary wide" type="submit">Add deadline</button>
+        </form>
+
+        <!-- টাস্কগুলো JavaScript দিয়ে এখানে বসে -->
+        <ul id="tasks" class="tasks"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Data</h2>
+        <div class="actions">
+          <button data-act="exportCourses">Export courses (CSV)</button>
+          <button data-act="exportTasks">Export deadlines (CSV)</button>
+          <button data-act="sample">Load sample data</button>
+          <button class="danger" data-act="reset">Reset all</button>
+        </div>
+      </section>
+    </div>
+
+  </div>
+</main>
+
+<footer>Personal project built with plain HTML, CSS and JavaScript. No libraries, no server.</footer>
+
+</body>
+</html>
