@@ -14,6 +14,20 @@ It provides simple tools to track academic performance, calculate CGPA, plan fut
 - **Sample Data:** Load sample academic information for testing.
 - **Browser Storage:** Keep academic information saved in the browser.
 
+
+## 📸 Screenshots
+
+### Homepage
+![Homepage Desktop](screenshots/homepage-desktop.png)
+
+![Homepage Mobile](screenshots/homepage-mobile.png)
+
+### Dashboard
+![Dashboard Desktop](screenshots/dashboard-desktop.png)
+
+![Dashboard Mobile](screenshots/dashboard-mobile.png)
+
+
 ## 🛠️ Technologies Used
 
 - HTML5
