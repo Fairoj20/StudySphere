@@ -42,8 +42,6 @@ Planned and future features are not available yet; no release dates are promised
 
 ![Homepage Desktop](screenshots/homepage-dektop.png)
 
-![Homepage Full Page](screenshots/dashboard-desktop3.png)
-
 ![Homepage Mobile](screenshots/homepage-mobile.png)
 
 ### Dashboard
