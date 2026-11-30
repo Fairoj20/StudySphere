@@ -51,6 +51,7 @@ Planned and future features are not available yet; no release dates are promised
 ![Dashboard Overview Desktop](screenshots/dashboard-desktop1.png)
 
 ![Academic Records and Deadlines Desktop](screenshots/dashboard-desktop2.png)
+![Dashboard Overview Desktop](screenshots/dashboard-desktop3.png)
 
 ![Dashboard Mobile](screenshots/dashboard-mobile.png)
 
