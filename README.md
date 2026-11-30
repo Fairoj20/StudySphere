@@ -25,6 +25,7 @@ StudySphere helps students manage academic records, calculate GPA and CGPA, orga
 - Academic goals and progress tracking.
 - Academic performance charts and analytics.
 - Notes and study resources.
+- Study timer improvement: stop counting time while the browser is closed.
 
 ### Future ideas
 
@@ -107,6 +108,7 @@ StudySphere/
 - The profile is for personalization only; it is **not** an account or password-protected login. Do not store passwords or sensitive IDs.
 - Clearing browser storage may permanently remove saved data.
 - CSV export currently covers courses and tasks; it does not export profile details or study-time totals.
+- This is a known limitation of the current version, and it is planned to be improved so that time while the browser is closed is not counted.
 - **Reset All Data** clears academic records, tasks, the study timer, and profile information.
 
 ## Live demo and source
