@@ -600,6 +600,26 @@ input::placeholder {
   flex: 1 1 150px;
 }
 
+.deadline-alert-controls {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+#deadlineAlertStatus {
+  color: var(--purple-dark);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.notification-help {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 button {
   border: none;
   border-radius: 10px;

@@ -258,10 +258,20 @@
               <option value="Other">Other</option>
             </select>
 
-            <input type="date" id="taskDate" required>
+            <input type="date" id="taskDate" required aria-label="Deadline date">
+
+            <input type="time" id="taskTime" required aria-label="Deadline time">
 
             <button type="submit">Add Task</button>
           </form>
+
+          <div class="deadline-alert-controls">
+            <button id="deadlineAlertToggle" type="button">Enable deadline alerts</button>
+            <div>
+              <p id="deadlineAlertStatus" role="status" aria-live="polite"></p>
+              <p class="notification-help">Time is local and defaults to 11:59 PM. Keep the dashboard open for alerts at the set deadline.</p>
+            </div>
+          </div>
 
           <div id="tasks"></div>
         </section>

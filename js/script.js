@@ -14,6 +14,7 @@ const GRADES = {
 const STORAGE_KEY = "studydesk-v1";
 const STUDY_TIMER_STORAGE_KEY = "studysphere-study-timer-v1";
 const PROFILE_STORAGE_KEY = "studysphere-profile-v1";
+const DEADLINE_ALERTS_STORAGE_KEY = "studysphere-deadline-alerts-v1";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -49,6 +50,30 @@ function load() {
   return { semesters: [], tasks: [] };
 }
 
+let deadlineAlertNotice = "";
+
+function loadDeadlineAlertsEnabled() {
+  try {
+    return localStorage.getItem(DEADLINE_ALERTS_STORAGE_KEY) === "true";
+  } catch (err) {
+    console.error("Could not load the deadline alert setting.", err);
+    deadlineAlertNotice = "The deadline alert setting could not be loaded.";
+    return false;
+  }
+}
+
+function saveDeadlineAlertsEnabled(enabled) {
+  try {
+    localStorage.setItem(DEADLINE_ALERTS_STORAGE_KEY, String(enabled));
+    deadlineAlertNotice = "";
+    return true;
+  } catch (err) {
+    console.error("Could not save the deadline alert setting.", err);
+    deadlineAlertNotice = "The alert setting could not be saved in this browser.";
+    return false;
+  }
+}
+
 function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -59,6 +84,9 @@ function save() {
 let state = load();
 let studyTimerNotice = "";
 let profileNotice = "";
+let deadlineAlertsEnabled = loadDeadlineAlertsEnabled();
+let deadlineAudioContext = null;
+let deadlineSoundPending = false;
 
 function emptyStudyTimer() {
   return { sessionElapsedMs: 0, totalStudyMs: 0, startedAt: null };
@@ -166,7 +194,17 @@ function calcTotal() {
   return { credits, points, cgpa: credits > 0 ? points / credits : null };
 }
 
-function daysLeft(isoDate) {
+function taskDueTime(task) {
+  return task.dueTime || "23:59";
+}
+
+function deadlineDateTime(isoDate, time = "23:59") {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const [hours, minutes] = time.split(":").map(Number);
+  return new Date(y, m - 1, d, hours, minutes);
+}
+
+function calendarDaysLeft(isoDate) {
   const [y, m, d] = isoDate.split("-").map(Number);
   const due = new Date(y, m - 1, d);
   const now = new Date();
@@ -174,7 +212,14 @@ function daysLeft(isoDate) {
   return Math.round((due - today) / 86400000);
 }
 
-function dueInfo(days) {
+function daysLeft(isoDate, time = "23:59") {
+  const days = calendarDaysLeft(isoDate);
+  if (days === 0 && deadlineDateTime(isoDate, time) <= new Date()) return -1;
+  return days;
+}
+
+function dueInfo(days, isOverdueToday = false) {
+  if (days < 0 && isOverdueToday) return { text: "Overdue", cls: "overdue" };
   if (days < 0)   return { text: `${-days} day${days === -1 ? "" : "s"} overdue`, cls: "overdue" };
   if (days === 0) return { text: "Due today", cls: "urgent" };
   if (days === 1) return { text: "Tomorrow", cls: "urgent" };
@@ -185,6 +230,187 @@ function dueInfo(days) {
 function formatDate(isoDate) {
   const [y, m, d] = isoDate.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function formatDeadline(task) {
+  const [hours, minutes] = taskDueTime(task).split(":").map(Number);
+  const time = new Date(2000, 0, 1, hours, minutes).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit"
+  });
+  return `${formatDate(task.due)} · ${time}`;
+}
+
+function renderDeadlineAlertControls(message) {
+  const button = $("#deadlineAlertToggle");
+  const status = $("#deadlineAlertStatus");
+
+  if (!("Notification" in window)) {
+    button.disabled = true;
+    button.textContent = "Notifications unavailable";
+    status.textContent = "This browser does not support desktop notifications.";
+    return;
+  }
+
+  button.disabled = false;
+  button.textContent =
+    deadlineAlertsEnabled && Notification.permission === "granted"
+      ? "Turn off deadline alerts"
+      : "Enable deadline alerts";
+
+  if (message) {
+    status.textContent = message;
+  } else if (Notification.permission === "denied") {
+    status.textContent = "Notifications are blocked. Allow them for this site in your browser settings.";
+  } else if (deadlineAlertNotice) {
+    status.textContent = deadlineAlertNotice;
+  } else if (deadlineAlertsEnabled && Notification.permission === "granted") {
+    status.textContent = "Deadline alerts are on. A notification and sound will play at the set deadline time.";
+  } else {
+    status.textContent = "Alerts are off. Enable them to get a notification and sound at the set deadline time.";
+  }
+}
+
+function unlockDeadlineSound() {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) return false;
+
+  try {
+    if (!deadlineAudioContext) deadlineAudioContext = new AudioContextConstructor();
+    if (deadlineAudioContext.state === "suspended") {
+      deadlineAudioContext.resume()
+        .then(() => {
+          if (deadlineSoundPending) playDeadlineSound();
+        })
+        .catch((err) => {
+          console.error("Could not enable the deadline alert sound.", err);
+          renderDeadlineAlertControls("Notifications are enabled, but the sound could not be started.");
+        });
+    } else if (deadlineSoundPending) {
+      playDeadlineSound();
+    }
+    return true;
+  } catch (err) {
+    console.error("Could not initialize the deadline alert sound.", err);
+    return false;
+  }
+}
+
+function playDeadlineSound() {
+  if (!deadlineAudioContext || deadlineAudioContext.state !== "running") {
+    deadlineSoundPending = true;
+    return;
+  }
+
+  const playTone = () => {
+    try {
+      deadlineSoundPending = false;
+      const startAt = deadlineAudioContext.currentTime;
+      const oscillator = deadlineAudioContext.createOscillator();
+      const gain = deadlineAudioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(880, startAt);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.4);
+      oscillator.connect(gain);
+      gain.connect(deadlineAudioContext.destination);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + 0.4);
+    } catch (err) {
+      console.error("Could not play the deadline alert sound.", err);
+      renderDeadlineAlertControls("The deadline notification appeared, but its sound could not be played.");
+    }
+  };
+
+  if (deadlineAudioContext.state === "running") {
+    playTone();
+  } else {
+    deadlineAudioContext.resume().then(playTone).catch((err) => {
+      console.error("Could not resume the deadline alert sound.", err);
+      renderDeadlineAlertControls("The deadline notification appeared, but its sound could not be played.");
+    });
+  }
+}
+
+function checkDeadlineNotifications() {
+  if (!deadlineAlertsEnabled || !("Notification" in window) || Notification.permission !== "granted") return;
+
+  const now = new Date();
+  let sentNotification = false;
+  for (const task of state.tasks) {
+    const dueTime = taskDueTime(task);
+    const deadlineKey = `${task.due}T${dueTime}`;
+    if (
+      task.done ||
+      calendarDaysLeft(task.due) !== 0 ||
+      deadlineDateTime(task.due, dueTime) > now ||
+      task.notifiedOn === deadlineKey
+    ) continue;
+
+    try {
+      const notification = new Notification(`${task.type} deadline reached`, {
+        body: task.title,
+        tag: `deadline-${task.id}`
+      });
+      notification.onclick = () => window.focus();
+      task.notifiedOn = deadlineKey;
+      save();
+      sentNotification = true;
+    } catch (err) {
+      console.error("Could not show a deadline notification.", err);
+      renderDeadlineAlertControls("A deadline notification could not be shown. Check your browser notification settings.");
+      break;
+    }
+  }
+  if (sentNotification) playDeadlineSound();
+}
+
+async function toggleDeadlineAlerts() {
+  if (!("Notification" in window)) {
+    renderDeadlineAlertControls("This browser does not support desktop notifications.");
+    return;
+  }
+
+  if (deadlineAlertsEnabled && Notification.permission === "granted") {
+    deadlineAlertsEnabled = false;
+    const saved = saveDeadlineAlertsEnabled(false);
+    renderDeadlineAlertControls(
+      saved ? "Deadline alerts are off." : "Alerts are off for this tab, but the setting could not be saved."
+    );
+    return;
+  }
+
+  const soundAvailable = unlockDeadlineSound();
+  let permission = Notification.permission;
+  if (permission === "default") {
+    try {
+      permission = await Notification.requestPermission();
+    } catch (err) {
+      console.error("Could not request notification permission.", err);
+      renderDeadlineAlertControls("Could not request notification permission. Check your browser settings.");
+      return;
+    }
+  }
+
+  if (permission !== "granted") {
+    renderDeadlineAlertControls(
+      permission === "denied"
+        ? "Notifications are blocked. Allow them for this site in your browser settings."
+        : "Allow notifications in the browser prompt to enable deadline alerts."
+    );
+    return;
+  }
+
+  deadlineAlertsEnabled = true;
+  const saved = saveDeadlineAlertsEnabled(true);
+  const message = !soundAvailable
+    ? "Deadline notifications are on, but this browser does not support the alert sound."
+    : saved
+      ? "Deadline notifications and sound are on."
+      : "Alerts are on for this tab, but the setting could not be saved.";
+  renderDeadlineAlertControls(message);
+  checkDeadlineNotifications();
 }
 
 function courseRow(c) {
@@ -235,18 +461,23 @@ function renderTasks() {
     return;
   }
 
-  const sorted = [...state.tasks].sort((a, b) => Number(a.done) - Number(b.done) || a.due.localeCompare(b.due));
+  const sorted = [...state.tasks].sort((a, b) =>
+    Number(a.done) - Number(b.done) ||
+    a.due.localeCompare(b.due) ||
+    taskDueTime(a).localeCompare(taskDueTime(b))
+  );
 
   box.innerHTML = sorted
     .map((t) => {
-      const info = dueInfo(daysLeft(t.due));
+      const days = daysLeft(t.due, taskDueTime(t));
+      const info = dueInfo(days, days < 0 && calendarDaysLeft(t.due) === 0);
       const cls = t.done ? "done" : info.cls;
       return `
       <li class="task ${cls}" data-task="${t.id}">
         <input type="checkbox" data-act="toggleTask" ${t.done ? "checked" : ""} aria-label="Mark as done">
         <div class="t-main">
           <span class="t-title">${esc(t.title)}</span>
-          <span class="t-meta">${esc(t.type)} · ${formatDate(t.due)}</span>
+          <span class="t-meta">${esc(t.type)} · ${formatDeadline(t)}</span>
         </div>
         <span class="badge">${t.done ? "Done" : info.text}</span>
         <button class="icon" data-act="delTask" title="Delete" aria-label="Delete task">✕</button>
@@ -268,8 +499,8 @@ function renderUpcomingDeadlines() {
 
   // Get incomplete tasks due today or in the future
   const upcoming = state.tasks
-    .filter((task) => !task.done && daysLeft(task.due) >= 0)
-    .sort((a, b) => a.due.localeCompare(b.due))
+    .filter((task) => !task.done && daysLeft(task.due, taskDueTime(task)) >= 0)
+    .sort((a, b) => a.due.localeCompare(b.due) || taskDueTime(a).localeCompare(taskDueTime(b)))
     .slice(0, 3);
 
   // Show empty message if there are no upcoming deadlines
@@ -286,7 +517,7 @@ function renderUpcomingDeadlines() {
 
   // Render upcoming task cards
   box.innerHTML = upcoming.map((task) => {
-    const days = daysLeft(task.due);
+    const days = daysLeft(task.due, taskDueTime(task));
 
     let status = "normal";
     let statusText = `Due in ${days} days`;
@@ -306,7 +537,7 @@ function renderUpcomingDeadlines() {
       <article class="deadline-card">
         <span class="deadline-type">${esc(task.type)}</span>
         <h3>${esc(task.title)}</h3>
-        <p class="deadline-date">${formatDate(task.due)}</p>
+        <p class="deadline-date">${esc(formatDeadline(task))}</p>
         <p class="deadline-status ${status}">${statusText}</p>
       </article>
     `;
@@ -452,11 +683,13 @@ $("#taskForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const title = $("#taskTitle").value.trim();
   const due = $("#taskDate").value;
-  if (!title || !due) return;
-  state.tasks.push({ id: uid(), title, type: $("#taskType").value, due, done: false });
+  const dueTime = $("#taskTime").value;
+  if (!title || !due || !dueTime) return;
+  state.tasks.push({ id: uid(), title, type: $("#taskType").value, due, dueTime, done: false });
   $("#taskTitle").value = "";
   save();
   render();
+  checkDeadlineNotifications();
 });
 
 $("#profileForm").addEventListener("submit", (e) => {
@@ -614,7 +847,13 @@ function exportCourses() {
 function exportTasks() {
   const rows = [["Title", "Type", "Deadline", "Status", "Days left"]];
   for (const t of state.tasks) {
-    rows.push([t.title, t.type, t.due, t.done ? "Done" : "Pending", t.done ? "" : daysLeft(t.due)]);
+    rows.push([
+      t.title,
+      t.type,
+      `${t.due} ${taskDueTime(t)}`,
+      t.done ? "Done" : "Pending",
+      t.done ? "" : daysLeft(t.due, taskDueTime(t))
+    ]);
   }
   downloadCsv("deadlines.csv", rows);
 }
@@ -658,8 +897,33 @@ function loadSample() {
 }
 
 $("#taskDate").value = toIso(new Date());
+$("#taskTime").value = "23:59";
 render();
 renderProfile();
+renderDeadlineAlertControls();
+checkDeadlineNotifications();
+setInterval(() => {
+  checkDeadlineNotifications();
+  renderTasks();
+  renderUpcomingDeadlines();
+}, 60_000);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    checkDeadlineNotifications();
+    renderTasks();
+    renderUpcomingDeadlines();
+  }
+});
+document.addEventListener("pointerdown", () => {
+  if (deadlineAlertsEnabled) unlockDeadlineSound();
+}, { once: true });
+document.addEventListener("keydown", () => {
+  if (deadlineAlertsEnabled) unlockDeadlineSound();
+}, { once: true });
+$("#deadlineAlertToggle").addEventListener("click", () => {
+  toggleDeadlineAlerts();
+});
 
 $("#studyStart").addEventListener("click", () => {
   if (studyTimer.startedAt !== null) return;
