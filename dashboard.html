@@ -1,107 +1,288 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Study Sphere – CGPA Calculator & Deadline Planner</title>
-
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudySphere | Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
-<header class="top">
-  <div class="wrap">
-    <h1>Study Sphere</h1>
-    <p>CGPA calculator and deadline planner. Your data stays in this browser.</p>
-  </div>
-</header>
+  <div class="dashboard-layout">
 
-<main class="wrap">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>Study<span>Sphere</span></h2>
+        <p>Your Academic World</p>
+      </div>
 
-  <section class="summary" aria-label="Summary">
-    <div class="stat"><span class="k">CGPA</span><strong id="sumCgpa">–</strong></div>
-    <div class="stat"><span class="k">Graded credits</span><strong id="sumCredits">0</strong></div>
-    <div class="stat"><span class="k">Semesters</span><strong id="sumSems">0</strong></div>
-    <div class="stat"><span class="k">Pending tasks</span><strong id="sumPending">0</strong></div>
-  </section>
+      <nav class="sidebar-nav">
+        <p class="nav-label">MAIN MENU</p>
 
-  <noscript><p>This tool needs JavaScript to work.</p></noscript>
+        <a href="index.html" class="nav-link">
+          <span>⌂</span> Home
+        </a>
 
-  <div class="cols">
+        <a href="#dashboard-overview" class="nav-link active">
+          <span>▦</span> Dashboard
+        </a>
 
+        <p class="nav-label">ACADEMIC</p>
+
+        <a href="#academic" class="nav-link">
+          <span>▤</span> Academic Records
+        </a>
+
+        <a href="#study-planner" class="nav-link">
+          <span>◷</span> Study Planner
+        </a>
+
+        <a href="#assignments" class="nav-link">
+          <span>☑</span> Assignments
+        </a>
+
+        <p class="nav-label">OTHERS</p>
+
+        <a href="#data-management" class="nav-link">
+          <span>⚙</span> Data Management
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <p>Stay focused.</p>
+        <strong>Your progress matters!</strong>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+
+      <!-- Welcome Header -->
+      <header class="dashboard-header" id="dashboard-overview">
+        <div>
+          <p class="eyebrow">YOUR PERSONAL WORKSPACE</p>
+          <h1>Welcome to StudySphere!</h1>
+          <p>Organize your academics and stay on top of your goals.</p>
+        </div>
+
+        <a href="#academic" class="primary-btn">
+          + Add Academic Record
+        </a>
+      </header>
+
+      <!-- Overview -->
+      <section class="overview-section">
+        <div class="section-heading">
+          <div>
+            <h2>Academic Overview</h2>
+            <p>A quick look at your academic activities.</p>
+          </div>
+        </div>
+
+        <div class="summary">
+          <div class="summary-card">
+            <p>Current CGPA</p>
+            <h2 id="sumCgpa">0.00</h2>
+            <span>Overall academic performance</span>
+          </div>
+
+          <div class="summary-card">
+            <p>Completed Credits</p>
+            <h2 id="sumCredits">0</h2>
+            <span>Total earned credits</span>
+          </div>
+
+          <div class="summary-card">
+            <p>Semesters</p>
+            <h2 id="sumSems">0</h2>
+            <span>Academic records added</span>
+          </div>
+
+          <div class="summary-card">
+            <p>Pending Tasks</p>
+            <h2 id="sumPending">0</h2>
+            <span>Tasks waiting for completion</span>
+          </div>
+        </div>
+      </section>
+
+
+<!-- Upcoming Deadlines -->
+<section class="upcoming-section">
+  <div class="section-heading">
     <div>
-      <section class="card">
-        <h2>CGPA calculator</h2>
-        <p class="hint">Add a semester, then its courses. Courses with no grade are skipped.</p>
-
-        <div id="semesters"></div>
-
-        <form id="semForm" class="row">
-          <input id="newSem" placeholder="New semester name" aria-label="New semester name">
-          <button class="primary" type="submit">Add semester</button>
-        </form>
-      </section>
-
-      <section class="card">
-        <h2>What if…?</h2>
-        <p class="hint">Plan your next semester using your current results.</p>
-        <div class="wi">
-          <label class="f">Next semester credits
-            <input id="wiCredits" type="number" min="0" max="30" step="0.5" value="15">
-          </label>
-          <label class="f">Expected GPA
-            <input id="wiGpa" type="number" min="0" max="4" step="0.01" value="3.50">
-          </label>
-          <label class="f">Target CGPA
-            <input id="wiTarget" type="number" min="0" max="4" step="0.01" value="3.75">
-          </label>
-        </div>
-        <div class="results" aria-live="polite">
-          <div class="res"><span>CGPA after that semester</span><strong id="wiProjected">–</strong></div>
-          <div class="res"><span>GPA needed to reach target</span><strong id="wiNeeded">–</strong></div>
-        </div>
-      </section>
+      <h2>Upcoming Deadlines</h2>
+      <p>Keep track of your upcoming academic tasks.</p>
     </div>
 
-    <div>
-      <section class="card">
-        <h2>Deadline planner</h2>
-        <form id="taskForm" class="task-form">
-          <input class="wide" id="taskTitle" placeholder="e.g. Data Structures midterm" aria-label="Task title" required>
-          <select id="taskType" aria-label="Task type">
-            <option>Exam</option>
-            <option>Assignment</option>
-            <option>Quiz</option>
-            <option>Project</option>
-            <option>Other</option>
-          </select>
-          <input id="taskDate" type="date" aria-label="Deadline" required>
-          <button class="primary wide" type="submit">Add deadline</button>
-        </form>
+    <a href="#assignments" class="view-all-link">View All →</a>
+  </div>
 
-        <ul id="tasks" class="tasks"></ul>
-      </section>
+  <div id="upcomingDeadlines" class="upcoming-grid">
+    <div class="empty-deadlines">
+      <span>📅</span>
+      <p>No upcoming deadlines yet.</p>
+      <a href="#assignments">Add your first task</a>
+    </div>
+  </div>
+</section>
 
-      <section class="card">
-        <h2>Data</h2>
-        <div class="actions">
-          <button data-act="exportCourses">Export courses (CSV)</button>
-          <button data-act="exportTasks">Export deadlines (CSV)</button>
-          <button data-act="sample">Load sample data</button>
-          <button class="danger" data-act="reset">Reset all</button>
+
+      <!-- Productivity Overview -->
+      <section class="productivity-section">
+        <div class="section-heading">
+          <div>
+            <h2>Productivity Overview</h2>
+            <p>Your study activity at a glance.</p>
+          </div>
+        </div>
+
+        <div class="productivity-grid">
+          <div class="productivity-card" id="study-planner">
+            <span class="quick-icon">⏱️</span>
+            <h3>Study Hours</h3>
+            <h2>Not tracked yet</h2>
+            <p>Study tracking will be available in an upcoming update.</p>
+          </div>
+
+          <div class="productivity-card">
+            <span class="quick-icon">🎯</span>
+            <h3>Academic Goals</h3>
+            <p>Set your goals and work towards better academic performance.</p>
+            <span class="feature-status">Coming Soon</span>
+          </div>
         </div>
       </section>
-    </div>
 
+      <!-- Existing Academic Features -->
+      <section id="academic" class="workspace-section">
+        <div class="section-heading">
+          <div>
+            <h2>Academic Records</h2>
+            <p>Manage your semester results and calculate your CGPA.</p>
+          </div>
+        </div>
+
+        <div class="cols">
+
+          <!-- CGPA Calculator -->
+          <section class="card">
+            <h2>CGPA Calculator</h2>
+            <p class="muted">Add semesters and courses to calculate your CGPA.</p>
+
+            <div id="semesters"></div>
+
+            <form id="semForm" class="inline-form">
+              <input
+                type="text"
+                id="newSem"
+                placeholder="Semester name (e.g. Spring 2026)"
+                required
+              >
+              <button type="submit">Add Semester</button>
+            </form>
+          </section>
+
+          <!-- What-if Calculator -->
+          <section class="card">
+            <h2>What-if Calculator</h2>
+            <p class="muted">Estimate the GPA you need to reach your target CGPA.</p>
+
+            <div class="field">
+              <label for="wiCredits">Remaining Credits</label>
+              <input type="number" id="wiCredits" min="0" step="0.5" placeholder="e.g. 30">
+            </div>
+
+            <div class="field">
+              <label for="wiGpa">Expected GPA</label>
+              <input type="number" id="wiGpa" min="0" max="4" step="0.01" placeholder="e.g. 3.80">
+            </div>
+
+            <div class="field">
+              <label for="wiTarget">Target CGPA</label>
+              <input type="number" id="wiTarget" min="0" max="4" step="0.01" placeholder="e.g. 3.75">
+            </div>
+
+            <div class="whatif-result">
+              <p>Projected CGPA</p>
+              <h3 id="wiProjected">—</h3>
+
+              <p>Required GPA</p>
+              <h3 id="wiNeeded">—</h3>
+            </div>
+          </section>
+
+        </div>
+      </section>
+
+      <!-- Existing Deadline Planner -->
+      <section id="assignments" class="workspace-section">
+        <div class="section-heading">
+          <div>
+            <h2>Assignments & Deadlines</h2>
+            <p>Organize your academic tasks and never miss a deadline.</p>
+          </div>
+        </div>
+
+        <section class="card">
+          <h2>Deadline Planner</h2>
+
+          <form id="taskForm" class="task-form">
+            <input
+              type="text"
+              id="taskTitle"
+              placeholder="Enter task title"
+              required
+            >
+
+            <select id="taskType">
+              <option value="Assignment">Assignment</option>
+              <option value="Exam">Exam</option>
+              <option value="Quiz">Quiz</option>
+              <option value="Project">Project</option>
+              <option value="Other">Other</option>
+            </select>
+
+            <input type="date" id="taskDate" required>
+
+            <button type="submit">Add Task</button>
+          </form>
+
+          <div id="tasks"></div>
+        </section>
+      </section>
+
+      <!-- Data Management -->
+      <section id="data-management" class="workspace-section">
+        <div class="section-heading">
+          <div>
+            <h2>Data Management</h2>
+            <p>Manage and back up your academic information.</p>
+          </div>
+        </div>
+
+        <section class="card">
+          <h2>Your Data</h2>
+          <p class="muted">Your information is stored in this browser.</p>
+
+          <div class="actions">
+            <button data-act="exportCourses">Export Courses</button>
+            <button data-act="exportTasks">Export Tasks</button>
+            <button data-act="sample">Load Sample Data</button>
+            <button data-act="reset" class="danger">Reset All Data</button>
+          </div>
+        </section>
+      </section>
+
+      <footer class="dashboard-footer">
+        <p>Made with care by StudySphere | Your Academic World</p>
+      </footer>
+
+    </main>
   </div>
-</main>
 
-<footer>Personal project built with plain HTML, CSS and JavaScript. No libraries, no server.</footer>
-
-
-
-<script src="js/script.js"></script>
-
+  <script src="js/script.js"></script>
 </body>
 </html>

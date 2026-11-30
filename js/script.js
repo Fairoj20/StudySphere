@@ -168,6 +168,65 @@ function renderTasks() {
     .join("");
 }
 
+
+// ========================================
+// UPCOMING DEADLINES
+// ========================================
+
+function renderUpcomingDeadlines() {
+  const box = $("#upcomingDeadlines");
+
+  // Safety check: stop if the HTML section does not exist
+  if (!box) return;
+
+  // Get incomplete tasks due today or in the future
+  const upcoming = state.tasks
+    .filter((task) => !task.done && daysLeft(task.due) >= 0)
+    .sort((a, b) => a.due.localeCompare(b.due))
+    .slice(0, 3);
+
+  // Show empty message if there are no upcoming deadlines
+  if (upcoming.length === 0) {
+    box.innerHTML = `
+      <div class="empty-deadlines">
+        <span>📅</span>
+        <p>No upcoming deadlines yet.</p>
+        <a href="#assignments">Add your first task</a>
+      </div>
+    `;
+    return;
+  }
+
+  // Render upcoming task cards
+  box.innerHTML = upcoming.map((task) => {
+    const days = daysLeft(task.due);
+
+    let status = "normal";
+    let statusText = `Due in ${days} days`;
+
+    if (days === 0) {
+      status = "today";
+      statusText = "Due today";
+    } else if (days === 1) {
+      status = "soon";
+      statusText = "Due tomorrow";
+    } else if (days <= 3) {
+      status = "soon";
+      statusText = `Due in ${days} days`;
+    }
+
+    return `
+      <article class="deadline-card">
+        <span class="deadline-type">${esc(task.type)}</span>
+        <h3>${esc(task.title)}</h3>
+        <p class="deadline-date">${formatDate(task.due)}</p>
+        <p class="deadline-status ${status}">${statusText}</p>
+      </article>
+    `;
+  }).join("");
+}
+
+
 function updateNumbers() {
   const total = calcTotal();
   $("#sumCgpa").textContent = fmt(total.cgpa);
@@ -215,9 +274,11 @@ function updateWhatIf(total) {
   }
 }
 
+
 function render() {
   renderSemesters();
   renderTasks();
+  renderUpcomingDeadlines();
   updateNumbers();
 }
 
