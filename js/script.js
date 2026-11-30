@@ -12,6 +12,8 @@ const GRADES = {
 };
 
 const STORAGE_KEY = "studydesk-v1";
+const STUDY_TIMER_STORAGE_KEY = "studysphere-study-timer-v1";
+const PROFILE_STORAGE_KEY = "studysphere-profile-v1";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -55,6 +57,91 @@ function save() {
 }
 
 let state = load();
+let studyTimerNotice = "";
+let profileNotice = "";
+
+function emptyStudyTimer() {
+  return { sessionElapsedMs: 0, totalStudyMs: 0, startedAt: null };
+}
+
+function emptyProfile() {
+  return { name: "", institution: "", program: "", semester: "" };
+}
+
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (raw === null) return emptyProfile();
+
+    const saved = JSON.parse(raw);
+    if (
+      saved &&
+      typeof saved.name === "string" &&
+      typeof saved.institution === "string" &&
+      typeof saved.program === "string" &&
+      typeof saved.semester === "string"
+    ) {
+      return saved;
+    }
+
+    throw new Error("Saved profile data is invalid.");
+  } catch (err) {
+    console.error("Could not load the saved profile.", err);
+    profileNotice = "Saved profile information could not be loaded.";
+    return emptyProfile();
+  }
+}
+
+let profile = loadProfile();
+
+function persistProfile() {
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    profileNotice = "";
+    return true;
+  } catch (err) {
+    console.error("Could not save the profile.", err);
+    profileNotice = "Profile information could not be saved in this browser.";
+    return false;
+  }
+}
+
+function clearSavedProfile() {
+  try {
+    localStorage.removeItem(PROFILE_STORAGE_KEY);
+    profileNotice = "";
+    return true;
+  } catch (err) {
+    console.error("Could not clear the saved profile.", err);
+    profileNotice = "Profile information could not be cleared from this browser.";
+    return false;
+  }
+}
+
+function loadStudyTimer() {
+  try {
+    const raw = localStorage.getItem(STUDY_TIMER_STORAGE_KEY);
+    if (raw === null) return emptyStudyTimer();
+
+    const saved = JSON.parse(raw);
+    if (
+      saved &&
+      Number.isFinite(saved.sessionElapsedMs) && saved.sessionElapsedMs >= 0 &&
+      Number.isFinite(saved.totalStudyMs) && saved.totalStudyMs >= 0 &&
+      (saved.startedAt === null || (Number.isFinite(saved.startedAt) && saved.startedAt >= 0))
+    ) {
+      return saved;
+    }
+
+    throw new Error("Saved study timer data is invalid.");
+  } catch (err) {
+    console.error("Could not load saved study time.", err);
+    studyTimerNotice = "Saved study time could not be loaded.";
+    return emptyStudyTimer();
+  }
+}
+
+let studyTimer = loadStudyTimer();
 
 function calcCourses(courses) {
   let credits = 0;
@@ -282,6 +369,73 @@ function render() {
   updateNumbers();
 }
 
+function saveStudyTimer() {
+  try {
+    localStorage.setItem(STUDY_TIMER_STORAGE_KEY, JSON.stringify(studyTimer));
+    studyTimerNotice = "";
+    return true;
+  } catch (err) {
+    console.error("Could not save study time.", err);
+    studyTimerNotice = "Study time could not be saved in this browser.";
+    return false;
+  }
+}
+
+function getStudySessionMs() {
+  if (studyTimer.startedAt === null) return studyTimer.sessionElapsedMs;
+  return studyTimer.sessionElapsedMs + Math.max(0, Date.now() - studyTimer.startedAt);
+}
+
+function formatStudyDuration(milliseconds) {
+  const totalSeconds = Math.floor(Math.max(0, milliseconds) / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
+}
+
+function renderStudyTimer(message) {
+  const sessionMs = getStudySessionMs();
+  const isRunning = studyTimer.startedAt !== null;
+
+  $("#studyTimerDisplay").textContent = formatStudyDuration(sessionMs);
+  $("#totalStudyTime").textContent = formatStudyDuration(studyTimer.totalStudyMs);
+  $("#studyStart").disabled = isRunning;
+  $("#studyPause").disabled = !isRunning;
+  $("#studyStop").disabled = sessionMs === 0;
+
+  $("#studyTimerStatus").textContent =
+    message ||
+    studyTimerNotice ||
+    (isRunning
+      ? "Study session in progress."
+      : sessionMs > 0
+        ? "Session paused. Start to continue or stop to save it."
+        : "Ready to start your first study session.");
+}
+
+function renderProfile(message) {
+  $("#profileName").value = profile.name;
+  $("#profileInstitution").value = profile.institution;
+  $("#profileProgram").value = profile.program;
+  $("#profileSemester").value = profile.semester;
+  $("#welcomeTitle").textContent = profile.name
+    ? `Welcome, ${profile.name}!`
+    : "Welcome to StudySphere!";
+  const status = $("#profileStatus");
+  const hasSavedProfile = Boolean(profile.name);
+  const hasError = Boolean(profileNotice);
+  status.classList.toggle("is-saved", hasSavedProfile && !hasError);
+  status.classList.toggle("is-error", hasError);
+  const statusText =
+    message ||
+    profileNotice ||
+    (profile.name
+      ? "Your profile is saved only in this browser."
+      : "Only the details you choose to add are saved in this browser.");
+  status.textContent = hasSavedProfile && !hasError ? `✓ ${statusText}` : statusText;
+}
+
 const findSem = (id) => state.semesters.find((s) => s.id === id);
 const newCourse = () => ({ id: uid(), name: "", credits: 3, grade: "" });
 
@@ -303,6 +457,38 @@ $("#taskForm").addEventListener("submit", (e) => {
   $("#taskTitle").value = "";
   save();
   render();
+});
+
+$("#profileForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("#profileName").value.trim();
+  if (!name) {
+    $("#profileName").value = "";
+    $("#profileName").focus();
+    $("#profileStatus").textContent = "Enter your name before saving.";
+    return;
+  }
+
+  profile = {
+    name,
+    institution: $("#profileInstitution").value.trim(),
+    program: $("#profileProgram").value.trim(),
+    semester: $("#profileSemester").value.trim()
+  };
+  const saved = persistProfile();
+  renderProfile(saved ? "Profile saved in this browser." : "");
+});
+
+$("#profileForm").addEventListener("input", () => {
+  const status = $("#profileStatus");
+  status.classList.remove("is-saved", "is-error");
+  status.textContent = "Unsaved changes. Select Save Profile to keep them.";
+});
+
+$("#clearProfile").addEventListener("click", () => {
+  profile = emptyProfile();
+  const cleared = clearSavedProfile();
+  renderProfile(cleared ? "Profile cleared from this browser." : "");
 });
 
 document.addEventListener("input", (e) => {
@@ -378,10 +564,16 @@ document.addEventListener("click", (e) => {
   if (act === "sample") loadSample();
 
   if (act === "reset") {
-    if (confirm("Delete all semesters and deadlines? This cannot be undone.")) {
+    if (confirm("Delete all semesters, deadlines, study time, and profile information? This cannot be undone.")) {
       state = { semesters: [], tasks: [] };
       save();
       render();
+      studyTimer = emptyStudyTimer();
+      saveStudyTimer();
+      renderStudyTimer();
+      profile = emptyProfile();
+      const profileCleared = clearSavedProfile();
+      renderProfile(profileCleared ? "All profile information has been reset." : "");
     }
   }
 });
@@ -467,3 +659,33 @@ function loadSample() {
 
 $("#taskDate").value = toIso(new Date());
 render();
+renderProfile();
+
+$("#studyStart").addEventListener("click", () => {
+  if (studyTimer.startedAt !== null) return;
+  studyTimer.startedAt = Date.now();
+  const saved = saveStudyTimer();
+  renderStudyTimer(saved ? "Study session started." : "");
+});
+
+$("#studyPause").addEventListener("click", () => {
+  if (studyTimer.startedAt === null) return;
+  studyTimer.sessionElapsedMs = getStudySessionMs();
+  studyTimer.startedAt = null;
+  const saved = saveStudyTimer();
+  renderStudyTimer(saved ? "Study session paused." : "");
+});
+
+$("#studyStop").addEventListener("click", () => {
+  const sessionMs = getStudySessionMs();
+  if (sessionMs === 0) return;
+
+  studyTimer.totalStudyMs += sessionMs;
+  studyTimer.sessionElapsedMs = 0;
+  studyTimer.startedAt = null;
+  const saved = saveStudyTimer();
+  renderStudyTimer(saved ? "Session saved to total study time." : "");
+});
+
+renderStudyTimer();
+setInterval(renderStudyTimer, 1000);

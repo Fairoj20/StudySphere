@@ -45,6 +45,10 @@
 
         <p class="nav-label">OTHERS</p>
 
+        <a href="#profile" class="nav-link">
+          <span>👤</span> My Profile
+        </a>
+
         <a href="#data-management" class="nav-link">
           <span>⚙</span> Data Management
         </a>
@@ -63,7 +67,7 @@
       <header class="dashboard-header" id="dashboard-overview">
         <div>
           <p class="eyebrow">YOUR PERSONAL WORKSPACE</p>
-          <h1>Welcome to StudySphere!</h1>
+          <h1 id="welcomeTitle">Welcome to StudySphere!</h1>
           <p>Organize your academics and stay on top of your goals.</p>
         </div>
 
@@ -130,21 +134,30 @@
 </section>
 
 
-      <!-- Productivity Overview -->
-      <section class="productivity-section">
+      <!-- Study Planner & Productivity -->
+      <section class="productivity-section" id="study-planner">
         <div class="section-heading">
           <div>
-            <h2>Productivity Overview</h2>
-            <p>Your study activity at a glance.</p>
+            <h2>Study Planner &amp; Productivity</h2>
+            <p>Track study sessions and monitor your academic goals.</p>
           </div>
         </div>
 
         <div class="productivity-grid">
-          <div class="productivity-card" id="study-planner">
+          <div class="productivity-card">
             <span class="quick-icon">⏱️</span>
-            <h3>Study Hours</h3>
-            <h2>Not tracked yet</h2>
-            <p>Study tracking will be available in an upcoming update.</p>
+            <h3>Study Planner</h3>
+            <p>Track the actual time you spend studying.</p>
+            <div class="study-timer-display" id="studyTimerDisplay" aria-label="Current study session">00:00:00</div>
+            <p class="study-timer-total">Total study time: <strong id="totalStudyTime">00:00:00</strong></p>
+            <div class="study-timer-controls" role="group" aria-label="Study timer controls">
+              <button id="studyStart" type="button">Start</button>
+              <button id="studyPause" type="button" disabled>Pause</button>
+              <button id="studyStop" type="button" disabled>Stop</button>
+            </div>
+            <p class="study-timer-status" id="studyTimerStatus" role="status" aria-live="polite">
+              Ready to start your first study session.
+            </p>
           </div>
 
           <div class="productivity-card">
@@ -254,6 +267,51 @@
         </section>
       </section>
 
+      <!-- Personal Profile -->
+      <section id="profile" class="workspace-section">
+        <div class="section-heading">
+          <div>
+            <h2>My Profile</h2>
+            <p>Add the details you want to use for your personal workspace.</p>
+          </div>
+        </div>
+
+        <section class="card">
+          <h2>Student Information</h2>
+          <p class="muted">Saved only in this browser, not behind a password. Do not enter passwords or sensitive IDs.</p>
+
+          <form id="profileForm">
+            <div class="profile-fields">
+              <div class="field">
+                <label for="profileName">Full Name</label>
+                <input type="text" id="profileName" maxlength="80" autocomplete="name" required>
+              </div>
+
+              <div class="field">
+                <label for="profileInstitution">Institution (optional)</label>
+                <input type="text" id="profileInstitution" maxlength="100" autocomplete="organization">
+              </div>
+
+              <div class="field">
+                <label for="profileProgram">Department / Program (optional)</label>
+                <input type="text" id="profileProgram" maxlength="100">
+              </div>
+
+              <div class="field">
+                <label for="profileSemester">Current Semester / Year (optional)</label>
+                <input type="text" id="profileSemester" maxlength="60" placeholder="e.g. Year 2, Semester 1">
+              </div>
+            </div>
+
+            <div class="profile-actions">
+              <button type="submit">Save Profile</button>
+              <button type="button" class="profile-clear" id="clearProfile">Clear Profile</button>
+              <p class="profile-status" id="profileStatus" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </section>
+      </section>
+
       <!-- Data Management -->
       <section id="data-management" class="workspace-section">
         <div class="section-heading">
@@ -265,7 +323,7 @@
 
         <section class="card">
           <h2>Your Data</h2>
-          <p class="muted">Your information is stored in this browser.</p>
+          <p class="muted">Your profile and academic records are stored in this browser.</p>
 
           <div class="actions">
             <button data-act="exportCourses">Export Courses</button>

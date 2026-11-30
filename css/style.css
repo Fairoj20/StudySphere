@@ -425,6 +425,40 @@ button {
   font-weight: 700;
 }
 
+.study-timer-display {
+  margin-top: 12px;
+  color: var(--purple-dark);
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+.study-timer-total {
+  margin: 8px 0 14px;
+}
+
+.study-timer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.study-timer-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.study-timer-controls button:disabled:hover {
+  background: var(--purple);
+}
+
+.study-timer-status {
+  min-height: 1.6em;
+  margin-top: 12px;
+}
+
 /* ========================================
    WORKSPACE / EXISTING CARDS
 ======================================== */
@@ -474,6 +508,55 @@ label {
   color: #57516e;
   font-size: 12px;
   font-weight: 700;
+}
+
+.profile-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+button.profile-clear {
+  border: 1px solid var(--line);
+  color: var(--purple-dark);
+  background: white;
+}
+
+button.profile-clear:hover {
+  background: #f3efff;
+}
+
+.profile-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #e4def0;
+  border-radius: 9px;
+  background: #f7f4fc;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.profile-status.is-saved {
+  border-color: #b9e4c8;
+  background: #eaf8ef;
+  color: #267345;
+}
+
+.profile-status.is-error {
+  border-color: #f0c4c4;
+  background: #fff0f0;
+  color: #a53d3d;
 }
 
 input,
@@ -846,6 +929,18 @@ ol {
   }
 
   .actions button {
+    width: 100%;
+  }
+
+  .profile-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-actions {
+    flex-direction: column;
+  }
+
+  .profile-actions button {
     width: 100%;
   }
 }
